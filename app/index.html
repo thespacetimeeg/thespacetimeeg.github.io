@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الزمكان — رفيق الطالب</title>
+<meta name="description" content="الزمكان: تطبيق الطالب — دروس، أسئلة بتصحيح فوري، ومساعد يشرح من الكتاب. إعداد أ. محمد أشرف.">
+<meta name="theme-color" content="#1b4f9c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الزمكان">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="../logo.png" alt="الزمكان">
+  <div class="brandtext">
+    <h1>الزمكان</h1>
+    <span class="sub">رفيق الطالب</span>
+  </div>
+  <button id="installBtn" class="ghost-btn" hidden>تثبيت</button>
+</header>
+
+<main id="view" aria-live="polite"></main>
+
+<nav class="tabbar" id="tabbar" hidden>
+  <button data-go="#/home"><span class="ico">📚</span>الدروس</button>
+  <button data-go="#/ask"><span class="ico">💬</span>اسأل</button>
+  <button data-go="#/profile"><span class="ico">👤</span>حسابي</button>
+</nav>
+
+<noscript><p style="padding:20px">التطبيق محتاج تشغيل الجافاسكريبت.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
