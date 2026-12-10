@@ -106,3 +106,5 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #a9c4ec;outline-
 .video{aspect-ratio:16/9;background:#10233d;color:#fff;border-radius:12px;display:grid;place-items:center;font-size:14px;text-align:center;padding:12px;margin:10px 0}
 .small{font-size:13px;color:#6b7a8f}
 hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
+
+[hidden]{display:none !important}
