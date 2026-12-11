@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 13;               // يترفع مع كل نشر، ويقارن بـversion.json
+  var APP_VERSION = 14;               // يترفع مع كل نشر، ويقارن بـversion.json
   var AI_ENDPOINT = ''; // لما نربط «دردش مع الكتاب» نحط رابط الخدمة هنا
   var DEMO_CODES = ['ZM-2026'];
 
@@ -86,7 +86,7 @@
         .format(new Date());
     } catch (e) { return new Date().toLocaleDateString('ar-EG'); }
   }
-  function view(html) { $('#view').innerHTML = html; }
+  function view(html) { var v = $('#view'); v.innerHTML = html; v.classList.remove('view-in'); void v.offsetWidth; v.classList.add('view-in'); }
   function setTab(active) {
     var bar = $('#tabbar');
     if (!student) { bar.hidden = true; return; }
@@ -106,9 +106,10 @@
         (g.soon ? '' : '<span class="arrow"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>') + '</button>';
     }).join('');
     view(
-      '<section class="hero-card">' +
-        '<h2>أهلاً بيك في Three ⚟ Academy</h2>' +
-        '<p class="muted">اختار صفك وابدأ على طول.</p>' +
+      '<section class="hero-card hero-art">' +
+        '<img class="hero-img" src="assets/hero-a.webp" alt="محمد علي بيه بيعمل التجربة قصاد جدار برلين" width="1400" height="788" fetchpriority="high">' +
+        '<div class="hero-txt"><h2>أهلاً بيك في Three ⚟ Academy</h2>' +
+        '<p class="muted">اختار صفك وابدأ على طول.</p></div>' +
       '</section>' +
       '<div class="card">' +
         '<h2>اختار صفك</h2>' +
@@ -183,8 +184,8 @@
     }).join('');
 
     var brandNote = brand === 'zamakan' ? '' :
-      '<div class="card" style="background:#e8faf5;border-color:rgba(15,191,159,.40)">' +
-        '<b style="color:#0a6b60">' + esc(b.name) + ' لسه بيتجهز.</b>' +
+      '<div class="card" style="background:#f8e6e9;border-color:rgba(15,191,159,.40)">' +
+        '<b style="color:#6f2f42">' + esc(b.name) + ' لسه بيتجهز.</b>' +
         '<p class="small" style="margin:6px 0 0">المحتوى الشغال دلوقتي في الزمكان بس. الأقسام هتفتح هنا واحدة واحدة.</p>' +
       '</div>';
 
@@ -227,7 +228,7 @@
       '<section class="hero-card"><h2>شرح</h2>' +
         '<p class="muted">' + esc(g ? g.name + ' — ' + g.subject : '') + '</p>' +
         '<div class="progressbar"><i style="width:' + pct + '%"></i></div>' +
-        '<p class="small" style="color:#cfe0f7;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس</p>' +
+        '<p class="small" style="color:#7a4a58;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس</p>' +
       '</section>' + list
     );
   }
@@ -324,7 +325,7 @@
         progress[lesson.id] = pr;
         write(LS_PROGRESS, progress);
         if (pr.done) {
-          $('#scoreBox').innerHTML = '<div class="card" style="background:#e8faf5;border-color:rgba(15,191,159,.40)">' +
+          $('#scoreBox').innerHTML = '<div class="card" style="background:#f8e6e9;border-color:rgba(15,191,159,.40)">' +
             '<b>نتيجتك: ' + pr.score + ' من ' + lesson.questions.length + '</b>' +
             '<p class="small" style="margin:6px 0 0">' + (pr.score === lesson.questions.length ? 'ممتاز، خلصت الدرس صح.' : 'راجع الشرح وحاول تاني في اللي غلط.') + '</p></div>';
         }
@@ -441,12 +442,12 @@
         '<div class="row"><span>الصف</span><b>' + esc(g ? g.name : student.grade) + '</b></div>' +
         '<div class="row"><span>التقدم</span><b>محفوظ على الجهاز</b></div>' +
       '</section>' +
-      '<div class="card" style="background:#e8faf5;border-color:rgba(15,191,159,.40)">' +
-        '<b style="color:#0a6b60">اللي في النسخة دي تجريبي</b>' +
-        '<p class="small" style="margin:6px 0 0;color:#0a6b60">مفيش حساب على سيرفر، ومفيش دفع، والمساعد الذكي لسه مش شغال. اسمك (لو كتبته) وتقدمك محفوظين على الجهاز بس، ولو غيّرت الموبايل أو مسحت بيانات المتصفح هيضيعوا.</p>' +
+      '<div class="card" style="background:#f8e6e9;border-color:rgba(15,191,159,.40)">' +
+        '<b style="color:#6f2f42">اللي في النسخة دي تجريبي</b>' +
+        '<p class="small" style="margin:6px 0 0;color:#6f2f42">مفيش حساب على سيرفر، ومفيش دفع، والمساعد الذكي لسه مش شغال. اسمك (لو كتبته) وتقدمك محفوظين على الجهاز بس، ولو غيّرت الموبايل أو مسحت بيانات المتصفح هيضيعوا.</p>' +
       '</div>' +
       '<a class="btn btn-primary" href="#/start">تعديل الصف أو الاسم</a>' +
-      '<button class="btn btn-out" id="logoutBtn" style="margin-top:10px;border-color:rgba(255,92,122,.6);color:#ff9db0">مسح بياناتي من الجهاز</button>' +
+      '<button class="btn btn-out" id="logoutBtn" style="margin-top:10px;border-color:rgba(255,92,122,.6);color:#d97a8e">مسح بياناتي من الجهاز</button>' +
       '<p class="small" style="margin-top:16px">Three ⚟ Academy — إعداد أ. محمد أشرف · <a href="https://wa.me/201287479146">كلمنا على واتساب</a></p>'
     );
     $('#logoutBtn').addEventListener('click', function () {

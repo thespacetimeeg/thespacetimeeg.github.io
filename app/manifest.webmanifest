@@ -9,8 +9,8 @@
   "id": "/app/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f5ef",
-  "theme_color": "#f7f5ef",
+  "background_color": "#efdcd7",
+  "theme_color": "#efdcd7",
   "icons": [
     {
       "src": "icons/icon-192.png",
