@@ -1,6 +1,6 @@
-var CACHE = 'zmk-v10';
-var SHELL = ['./', './index.html', './app.css?v=10', './app.js?v=10', './manifest.webmanifest',
-             './data/lessons.json', './icons/icon-192.png', './icons/icon-512.png', './assets/badge.png','./assets/wm.svg'];
+var CACHE = 'zmk-v11';
+var SHELL = ['./', './index.html', './app.css?v=11', './app.js?v=11', './manifest.webmanifest',
+             './data/lessons.json','./version.json', './icons/icon-192.png', './icons/icon-512.png', './assets/badge.png','./assets/wm.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحميل Three ⚟ Academy</title>
+<meta name="theme-color" content="#f7f5ef">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=11">
+</head>
+<body>
+<header><div class="wrap hrow">
+  <div class="logo">
+    <img class="badge" src="../assets/badge.png" alt="Three ⚟">
+    <img class="wm" src="../assets/wm.svg" alt="THREE ⚟">
+    <span class="appname">ACADEMY</span>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero-card">
+    <h2>تحميل التطبيق</h2>
+    <p class="muted">التطبيق بيتثبت من المتصفح مباشرة — مفيش ملف تنزيل. اضغط الزرار وثبّته على شاشتك.</p>
+  </section>
+
+  <div class="card">
+    <h2>آخر نسخة</h2>
+    <div class="row"><span>رقم النسخة</span><b id="vName">—</b></div>
+    <div class="row"><span>رقم البناء</span><b id="vCode">—</b></div>
+    <div class="row"><span>تاريخ النشر</span><b id="vDate">—</b></div>
+    <p class="small" id="vNotes" style="margin-top:10px"></p>
+  </div>
+
+  <a class="btn btn-primary" href="../" style="margin-bottom:12px">افتح التطبيق</a>
+
+  <div class="card">
+    <h2>إزاي تثبّته</h2>
+    <p class="muted" style="margin-bottom:8px"><b>أندرويد (كروم):</b> افتح التطبيق ← قايمة المتصفح (⋮) ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+    <p class="muted"><b>آيفون (سفاري):</b> زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</p>
+    <p class="small" style="margin-top:10px">التحديثات بتنزل لوحدها. ولما تفتح التطبيق ويطلع «فيه نسخة جديدة»، اضغط «نزّل التحديث» — اسمك وتقدمك بيفضلوا زي ما هما.</p>
+  </div>
+</main>
+
+<footer class="app-footer wrap"><span>Three ⚟ Academy</span><span>الشرقية · مصر</span></footer>
+
+<script>
+fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (v) {
+    if (!v) return;
+    document.getElementById('vName').textContent = v.versionName || '—';
+    document.getElementById('vCode').textContent = v.versionCode || '—';
+    document.getElementById('vDate').textContent = v.date || '—';
+    document.getElementById('vNotes').textContent = v.notes || '';
+  })
+  .catch(function () {});
+</script>
+</body>
+</html>

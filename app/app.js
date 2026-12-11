@@ -2,6 +2,7 @@
 (function () {
   'use strict';
 
+  var APP_VERSION = 11;               // يترفع مع كل نشر، ويقارن بـversion.json
   var AI_ENDPOINT = ''; // لما نربط «دردش مع الكتاب» نحط رابط الخدمة هنا
   var DEMO_CODES = ['ZM-2026'];
 
@@ -480,6 +481,44 @@
 
   window.addEventListener('hashchange', route);
   window.addEventListener('DOMContentLoaded', route);
+
+  /* ---------------- إشعار تحديث ---------------- */
+  function checkUpdate() {
+    if (!window.fetch) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) {
+        if (!v || !v.versionCode || v.versionCode <= APP_VERSION) return;
+        showUpdateBar(v);
+      })
+      .catch(function () { /* مفيش نت أو الطلب فشل: مفيش إشعار */ });
+  }
+
+  function showUpdateBar(v) {
+    if (document.getElementById('updateBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'updateBar';
+    bar.className = 'update-bar';
+    bar.innerHTML = '<span>فيه نسخة جديدة (' + esc(v.versionName || '') + ')</span>' +
+      '<button type="button" id="updateBtn">نزّل التحديث</button>' +
+      '<button type="button" class="x" id="updateClose" aria-label="إغلاق">×</button>';
+    document.body.appendChild(bar);
+    document.getElementById('updateClose').addEventListener('click', function () { bar.remove(); });
+    document.getElementById('updateBtn').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'بيحدّث…';
+      var done = function () { location.href = (v.url && v.url !== './' ? v.url : './') + '?u=' + Date.now(); };
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations()
+          .then(function (rs) { return Promise.all(rs.map(function (r) { return r.update(); })); })
+          .then(done).catch(done);
+      } else { done(); }
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () { setTimeout(checkUpdate, 1200); });
+
 
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) {
