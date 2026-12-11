@@ -152,8 +152,8 @@
     }).join('');
 
     var brandNote = brand === 'zamakan' ? '' :
-      '<div class="card" style="background:#fff3e2;border-color:#f2d3a6">' +
-        '<b>' + esc(b.name) + ' لسه بيتجهز.</b>' +
+      '<div class="card" style="background:rgba(255,228,94,.10);border-color:rgba(255,228,94,.45)">' +
+        '<b style="color:#fff6cf">' + esc(b.name) + ' لسه بيتجهز.</b>' +
         '<p class="small" style="margin:6px 0 0">المحتوى الشغال دلوقتي في الزمكان بس. الأقسام هتفتح هنا واحدة واحدة.</p>' +
       '</div>';
 
@@ -293,7 +293,7 @@
         progress[lesson.id] = pr;
         write(LS_PROGRESS, progress);
         if (pr.done) {
-          $('#scoreBox').innerHTML = '<div class="card" style="background:#e9f9ef;border-color:#bfe8cd">' +
+          $('#scoreBox').innerHTML = '<div class="card" style="background:rgba(47,255,176,.12);border-color:rgba(47,255,176,.45)">' +
             '<b>نتيجتك: ' + pr.score + ' من ' + lesson.questions.length + '</b>' +
             '<p class="small" style="margin:6px 0 0">' + (pr.score === lesson.questions.length ? 'ممتاز، خلصت الدرس صح.' : 'راجع الشرح وحاول تاني في اللي غلط.') + '</p></div>';
         }
