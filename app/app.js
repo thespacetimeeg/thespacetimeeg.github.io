@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 12;               // يترفع مع كل نشر، ويقارن بـversion.json
+  var APP_VERSION = 13;               // يترفع مع كل نشر، ويقارن بـversion.json
   var AI_ENDPOINT = ''; // لما نربط «دردش مع الكتاب» نحط رابط الخدمة هنا
   var DEMO_CODES = ['ZM-2026'];
 

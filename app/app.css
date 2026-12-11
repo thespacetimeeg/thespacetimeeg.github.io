@@ -31,11 +31,11 @@ header{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);
   background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.78));
   border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:11px;padding-bottom:11px}
-.logo{display:flex;align-items:center;gap:9px}
-.logo .badge{width:34px;height:34px;flex:0 0 auto;border-radius:50%;
-  filter:drop-shadow(0 0 8px rgba(15,191,159,.45))}
-.logo .wm{height:15px;width:auto;display:block}
-.appname{font-family:"Poppins",sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.30em;color:var(--accent);margin-inline-start:2px}
+.logo{display:flex;align-items:center;gap:6px;direction:ltr}
+.logo .mark{width:26px;height:21px;color:var(--accent);flex:0 0 auto;display:block}
+.logo .bn{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:900;font-size:15.5px;
+  line-height:1;color:var(--ink);letter-spacing:0}
+.logo .bn.acc{color:#0a8f7a;font-weight:800}
 .hcta{font-family:inherit;font-size:11.5px;font-weight:800;padding:8px 15px;border-radius:999px;cursor:pointer;
   border:1px solid var(--line2);color:#0a8f7a;background:var(--accent-soft)}
 .hcta:active{transform:translateY(1px)}
@@ -190,3 +190,13 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .update-bar button{border:none;border-radius:999px;padding:7px 14px;font-family:inherit;font-size:12px;font-weight:900;
   background:#04302f;color:#b9fff0;cursor:pointer}
 .update-bar button.x{background:transparent;color:#04302f;font-size:18px;line-height:1;padding:0 4px}
+
+/* إصلاحات التباين والهيدر */
+.sec.soon{background:#fbfdfc;border-style:dashed;border-color:rgba(14,120,130,.30);box-shadow:none}
+.sec.soon .sec-t{color:#31565b}
+.sec.soon .sec-d{color:#4c6e71}
+.sec.soon .sec-ico{color:#3f8b83;opacity:1}
+.soon-badge{color:#0a6f60;background:#e4f8f1;border-color:rgba(15,191,159,.45)}
+.grade-card[disabled]{opacity:1;background:#f7fbfb;border-style:dashed;box-shadow:none;cursor:default}
+.grade-card[disabled] b{color:#33555a}
+.grade-card[disabled] span{color:#54777b}
