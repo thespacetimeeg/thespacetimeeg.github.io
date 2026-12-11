@@ -204,7 +204,7 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .grade-card[disabled] span{color:#6f4f5b}
 
 /* شعار الموقع في الهيدر */
-.site-logo{width:30px;height:30px;object-fit:contain;display:block;flex:0 0 auto}
+.site-logo{height:32px;width:auto;object-fit:contain;display:block;flex:0 0 auto}
 /* الصورة الأساسية في الشاشة الأولى */
 .hero-art{padding:0;overflow:hidden;background:var(--card)}
 .hero-art .hero-img{display:block;width:100%;height:auto;background:var(--accent-soft)}
