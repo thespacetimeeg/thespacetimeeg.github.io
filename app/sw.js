@@ -1,5 +1,5 @@
 var CACHE = 'zmk-v8';
-var SHELL = ['./', './index.html', './app.css?v=5', './app.js?v=8', './manifest.webmanifest',
+var SHELL = ['./', './index.html', './app.css?v=8', './app.js?v=8', './manifest.webmanifest',
              './data/lessons.json', './icons/icon-192.png', './icons/icon-512.png', './assets/badge.png','./assets/wm.svg'];
 
 self.addEventListener('install', function (e) {
