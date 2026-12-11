@@ -78,49 +78,64 @@
     });
   }
 
-  /* ---------------- تسجيل ---------------- */
+  /* ---------------- بداية: اختيار الصف (التسجيل اختياري) ---------------- */
   function renderStart() {
     setTab('');
     var grades = DATA ? DATA.grades : [];
     var opts = grades.map(function (g) {
-      return '<option value="' + esc(g.id) + '"' + (g.soon ? ' disabled' : '') + '>' +
+      return '<option value="' + esc(g.id) + '"' + (g.soon ? ' disabled' : '') +
+        (student && student.grade === g.id ? ' selected' : '') + '>' +
         esc(g.name) + (g.soon ? ' — قريبًا' : '') + '</option>';
     }).join('');
     view(
       '<section class="card hero">' +
-        '<h2>أهلاً بيك</h2>' +
-        '<p class="muted">سجّل مرة واحدة، وتابع دروسك وأسئلتك من الموبايل.</p>' +
+        '<h2>أهلاً بيك في الزمكان</h2>' +
+        '<p class="muted">اختار صفك وابدأ على طول. مفيش تسجيل مطلوب في النسخة دي.</p>' +
       '</section>' +
-      '<form id="regForm" class="card" novalidate>' +
-        '<h2>تسجيل سريع</h2>' +
-        '<label for="fName">الاسم</label>' +
-        '<input id="fName" type="text" autocomplete="name" placeholder="اكتب اسمك" required>' +
+      '<div class="card">' +
+        '<h2>اختار صفك</h2>' +
         '<label for="fGrade">الصف</label>' +
-        '<select id="fGrade" required>' + opts + '</select>' +
-        '<label for="fPhone">رقم الموبايل</label>' +
-        '<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>' +
-        '<div class="check">' +
-          '<input id="fConsent" type="checkbox" required>' +
-          '<label for="fConsent" style="margin:0;font-weight:600">أوافق أنا أو ولي أمري على استخدام التطبيق في الدراسة، وعلى حفظ بياناتي للمتابعة.</label>' +
-        '</div>' +
-        '<p class="small" style="margin-top:10px">أقل بيانات ممكنة: الاسم والصف والموبايل.</p>' +
-        '<div class="err" id="regErr"></div>' +
-        '<button class="btn btn-primary" type="submit" style="margin-top:8px">يلا نبدأ</button>' +
+        '<select id="fGrade">' + opts + '</select>' +
+        '<button class="btn btn-primary" id="openBtn" style="margin-top:14px">افتح الدروس</button>' +
+        '<p class="small" style="margin-top:10px">الدروس والأسئلة مفتوحة من غير اسم ولا موبايل.</p>' +
+      '</div>' +
+      '<form class="card" id="nameForm" novalidate>' +
+        '<h2>اسمك (اختياري)</h2>' +
+        '<p class="muted">لو حبيت اسمك يبان في حسابك على الجهاز. مش مطلوب خالص.</p>' +
+        '<label for="fName">الاسم</label>' +
+        '<input id="fName" type="text" autocomplete="name" placeholder="اكتب اسمك" value="' + esc(student && student.name ? student.name : '') + '">' +
+        '<label for="fPhone">رقم الموبايل (اختياري)</label>' +
+        '<input id="fPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="' + esc(student && student.phone ? student.phone : '') + '">' +
+        '<div class="check"><input id="fConsent" type="checkbox"' + (student && student.consent ? ' checked' : '') + '>' +
+          '<label for="fConsent" style="margin:0;font-weight:600">أوافق أنا أو ولي أمري على حفظ الاسم والموبايل على الجهاز.</label></div>' +
+        '<div class="err" id="nameErr"></div>' +
+        '<button class="btn btn-out" type="submit" style="margin-top:10px">حفظ الاسم</button>' +
       '</form>' +
-      '<p class="small">من قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» وهيشتغل زي أي تطبيق.</p>'
+      '<p class="note-line">النسخة دي تجريبية: مفيش حسابات على سيرفر، وكل حاجة بتتحفظ على جهازك.</p>'
     );
-    $('#regForm').addEventListener('submit', function (e) {
+
+    $('#openBtn').addEventListener('click', function () {
+      var grade = $('#fGrade').value;
+      if (!grade) return;
+      student = Object.assign({}, student || {}, { grade: grade, at: (student && student.at) || new Date().toISOString() });
+      write(LS_STUDENT, student);
+      location.hash = '#/home';
+    });
+
+    $('#nameForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var name = $('#fName').value.trim();
-      var grade = $('#fGrade').value;
       var phone = $('#fPhone').value.replace(/[^\d+]/g, '');
       var consent = $('#fConsent').checked;
-      var err = $('#regErr');
-      if (name.length < 3) { err.textContent = 'اكتب اسمك بالكامل.'; return; }
-      if (!grade) { err.textContent = 'اختار صفك.'; return; }
-      if (!/^(\+?20)?01[0-9]{9}$/.test(phone)) { err.textContent = 'اكتب رقم موبايل مصري صحيح، مثال: 01012345678'; return; }
-      if (!consent) { err.textContent = 'لازم توافق أنت أو ولي أمرك قبل ما نبدأ.'; return; }
-      student = { name: name, grade: grade, phone: phone, at: new Date().toISOString() };
+      var err = $('#nameErr');
+      if (!name && !phone) { err.textContent = 'مفيش حاجة مكتوبة. الحفظ اختياري.'; return; }
+      if (name && name.length < 3) { err.textContent = 'اكتب اسمك بالكامل.'; return; }
+      if (phone && !/^(\+?20)?01[0-9]{9}$/.test(phone)) { err.textContent = 'رقم الموبايل مش صحيح، مثال: 01012345678'; return; }
+      if (!consent) { err.textContent = 'لازم توافق أنت أو ولي أمرك قبل الحفظ.'; return; }
+      student = Object.assign({}, student || {}, {
+        name: name || null, phone: phone || null, consent: true,
+        at: (student && student.at) || new Date().toISOString()
+      });
       write(LS_STUDENT, student);
       location.hash = '#/home';
     });
@@ -159,7 +174,8 @@
 
     view(
       '<div class="brands">' + tabs + '</div>' +
-      '<div class="today"><b>' + esc(todayLine()) + '</b><span>' + esc(b.sub) + '</span></div>' +
+      '<div class="today"><b>' + esc(todayLine()) + '</b><span>' + esc(b.sub) +
+        ' · <em style="font-style:normal;color:var(--accent);font-weight:900">نسخة تجريبية</em></span></div>' +
       brandNote +
       '<h2 style="font-size:19px;margin:4px 0 10px">الأقسام</h2>' +
       '<div class="sec-grid">' + grid + '</div>' +
@@ -196,7 +212,7 @@
       '<section class="card hero"><h2>شرح</h2>' +
         '<p class="muted">' + esc(g ? g.name + ' — ' + g.subject : '') + '</p>' +
         '<div class="progressbar"><i style="width:' + pct + '%"></i></div>' +
-        '<p class="small" style="color:#cfe0f7;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس</p>' +
+        '<p class="small" style="color:#cfe0f7;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس · تقدمك محفوظ على جهازك (تجريبي)</p>' +
       '</section>' + list
     );
   }
@@ -368,7 +384,7 @@
     var unlocked = isUnlocked();
     view(
       '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
-      '<section class="card"><h2>المذكرات</h2>' +
+      '<section class="card"><h2>المذكرات</h2><span class="badge">نسخة تجريبية</span>' +
         '<p class="muted">المذكرات وباكات الامتحانات بتتباع من المتجر، ولما تشتري بتاخد كود تفعيل بيفتحها هنا.</p>' +
         '<div class="row"><span>حالة الحساب</span><b>' + (unlocked ? 'مفتوح بكود' : 'مقفول') + '</b></div>' +
         '<a class="btn btn-primary" href="#/unlock" style="margin-top:14px">' + (unlocked ? 'إدخال كود تاني' : 'عندي كود تفعيل') + '</a>' +
@@ -381,8 +397,8 @@
     setTab('');
     view(
       '<p><a href="#/home" class="small">← رجوع</a></p>' +
-      '<form class="card" id="unlockForm"><h2>كود التفعيل</h2>' +
-        '<p class="muted">الكود بيجيلك بعد الشراء من المتجر.</p>' +
+      '<form class="card" id="unlockForm"><h2>كود التفعيل (تجريبي)</h2>' +
+        '<p class="muted">في النسخة التجريبية الكود بيتحقق منه على الجهاز بس، مش من سيرفر. الكود الحقيقي هيجيلك بعد الشراء من المتجر.</p>' +
         '<label for="code">الكود</label><input id="code" type="text" placeholder="ZM-XXXX" autocapitalize="characters">' +
         '<div class="err" id="codeErr"></div>' +
         '<button class="btn btn-primary" type="submit" style="margin-top:8px">افتح</button></form>'
@@ -401,21 +417,25 @@
   function renderProfile() {
     setTab('#/profile');
     var g = gradeById(student.grade);
+    var hasName = !!(student && student.name);
     view(
       '<section class="card"><h2>حسابي</h2>' +
-        '<div class="row"><span>الاسم</span><b>' + esc(student.name) + '</b></div>' +
+        '<span class="badge">نسخة تجريبية</span>' +
+        '<div class="row"><span>الاسم</span><b>' + (hasName ? esc(student.name) : 'مش مسجل') + '</b></div>' +
+        '<div class="row"><span>الموبايل</span><b dir="ltr">' + (student.phone ? esc(student.phone) : '—') + '</b></div>' +
         '<div class="row"><span>الصف</span><b>' + esc(g ? g.name : student.grade) + '</b></div>' +
-        '<div class="row"><span>الموبايل</span><b dir="ltr">' + esc(student.phone) + '</b></div>' +
-        '<div class="row"><span>المكتبة</span><b>' + (isUnlocked() ? 'مفتوحة' : 'مقفولة') + '</b></div>' +
+        '<div class="row"><span>التقدم</span><b>محفوظ على الجهاز</b></div>' +
       '</section>' +
-      '<button class="btn btn-out" id="editBtn">تعديل بياناتي</button>' +
-      '<button class="btn btn-out" id="logoutBtn" style="margin-top:10px;border-color:#c0392b;color:#c0392b">تسجيل الخروج</button>' +
-      '<p class="small" style="margin-top:16px">بياناتك محفوظة على جهازك بس في النسخة دي.</p>' +
-      '<p class="small">الزمكان — إعداد أ. محمد أشرف · <a href="https://wa.me/201287479146">كلمنا على واتساب</a></p>'
+      '<div class="card" style="background:rgba(255,228,94,.10);border-color:rgba(255,228,94,.45)">' +
+        '<b style="color:#fff6cf">اللي في النسخة دي تجريبي</b>' +
+        '<p class="small" style="margin:6px 0 0;color:#fff6cf">مفيش حساب على سيرفر، ومفيش دفع، والمساعد الذكي لسه مش شغال. اسمك (لو كتبته) وتقدمك محفوظين على الجهاز بس، ولو غيّرت الموبايل أو مسحت بيانات المتصفح هيضيعوا.</p>' +
+      '</div>' +
+      '<a class="btn btn-primary" href="#/start">تعديل الصف أو الاسم</a>' +
+      '<button class="btn btn-out" id="logoutBtn" style="margin-top:10px;border-color:rgba(255,92,122,.6);color:#ff9db0">مسح بياناتي من الجهاز</button>' +
+      '<p class="small" style="margin-top:16px">الزمكان — إعداد أ. محمد أشرف · <a href="https://wa.me/201287479146">كلمنا على واتساب</a></p>'
     );
-    $('#editBtn').addEventListener('click', function () { location.hash = '#/start'; });
     $('#logoutBtn').addEventListener('click', function () {
-      if (!confirm('متأكد إنك عايز تسجل خروج؟ بياناتك هتتشال من الجهاز.')) return;
+      if (!confirm('هيتشال اسمك وتقدمك من الجهاز. متأكد؟')) return;
       localStorage.removeItem(LS_STUDENT);
       student = null;
       location.hash = '#/start';
@@ -428,7 +448,6 @@
       window.scrollTo(0, 0);
       var h = location.hash || '#/start';
       if (!student && h !== '#/start') { location.hash = '#/start'; return; }
-      if (student && h === '#/start' && !sessionStorage.getItem('zmk_edit')) { location.hash = '#/home'; return; }
       if (h === '#/start') return renderStart();
       if (h === '#/home') return renderHome();
       if (h === '#/lessons') return renderLessons();
@@ -445,7 +464,7 @@
     });
   }
 
-  window.addEventListener('hashchange', function () { sessionStorage.removeItem('zmk_edit'); route(); });
+  window.addEventListener('hashchange', route);
   window.addEventListener('DOMContentLoaded', route);
 
   var deferred = null;
