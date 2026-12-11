@@ -3,29 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>الزمكان — رفيق الطالب</title>
-<meta name="description" content="الزمكان: تطبيق الطالب — دروس، أسئلة بتصحيح فوري، ومساعد يشرح من الكتاب. إعداد أ. محمد أشرف.">
-<meta name="theme-color" content="#040a0a">
-<meta name="color-scheme" content="dark">
+<title>Three ⚟ Academy</title>
+<meta name="description" content="Three ⚟ Academy — تطبيق الطالب: شرح، أسئلة بتصحيح فوري، ومذكرات. إعداد أ. محمد أشرف.">
+<meta name="theme-color" content="#07040f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="الزمكان">
-<link rel="stylesheet" href="app.css?v=5">
+<meta name="apple-mobile-web-app-title" content="Three Academy">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
-<header class="top">
-  <img class="logo" src="../logo.png" alt="الزمكان">
-  <div class="brandtext">
-    <h1>الزمكان</h1>
-    <span class="sub">رفيق الطالب</span>
+<header><div class="wrap hrow">
+  <div class="logo">
+    <img class="badge" src="assets/badge.png" alt="Three ⚟">
+    <img class="wm" src="assets/wm.svg" alt="THREE ⚟">
+    <span class="appname">ACADEMY</span>
   </div>
-  <button id="installBtn" class="ghost-btn" hidden>تثبيت</button>
-</header>
+  <button class="hcta" id="installBtn" type="button" hidden>تثبيت التطبيق</button>
+</div></header>
 
-<main id="view" aria-live="polite"></main>
+<main id="view" class="wrap" aria-live="polite"></main>
 
 <nav class="tabbar" id="tabbar" hidden>
   <button data-go="#/home"><span class="ico">🏠</span>الرئيسية</button>
@@ -34,6 +36,6 @@
 </nav>
 
 <noscript><p style="padding:20px">التطبيق محتاج تشغيل الجافاسكريبت.</p></noscript>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

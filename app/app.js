@@ -13,8 +13,8 @@
 
   var BRANDS = [
     { id: 'zamakan', name: 'الزمكان', sub: 'دراسات اجتماعية' },
-    { id: 'volt', name: 'فولت', sub: 'علوم' },
-    { id: 'deutsch', name: 'دويتش أكاديمي', sub: 'ألماني' }
+    { id: 'volt', name: 'Volt', sub: 'علوم' },
+    { id: 'deutsch', name: 'Deutsch Academy', sub: 'ألماني' }
   ];
 
   var SECTIONS = [
@@ -88,7 +88,7 @@
         esc(g.name) + (g.soon ? ' — قريبًا' : '') + '</option>';
     }).join('');
     view(
-      '<section class="card hero">' +
+      '<section class="hero-card">' +
         '<h2>أهلاً بيك في الزمكان</h2>' +
         '<p class="muted">اختار صفك وابدأ على طول. مفيش تسجيل مطلوب في النسخة دي.</p>' +
       '</section>' +
@@ -204,12 +204,12 @@
         '<span class="num">' + (locked ? '🔒' : (i + 1)) + '</span>' +
         '<span class="t"><b>' + esc(l.title) + '</b><span>' + esc(l.tag) + ' · ' + esc(l.minutes) + ' دقيقة' +
         (l.demo ? ' · محتوى تجريبي' : '') + '</span></span>' +
-        (progress[l.id] && progress[l.id].done ? '<span class="badge">خلصته</span>' : '') + '</a>';
+        (progress[l.id] && progress[l.id].done ? '<span class="pill">خلصته</span>' : '') + '</a>';
     }).join('') : '';
 
     view(
       '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
-      '<section class="card hero"><h2>شرح</h2>' +
+      '<section class="hero-card"><h2>شرح</h2>' +
         '<p class="muted">' + esc(g ? g.name + ' — ' + g.subject : '') + '</p>' +
         '<div class="progressbar"><i style="width:' + pct + '%"></i></div>' +
         '<p class="small" style="color:#cfe0f7;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس · تقدمك محفوظ على جهازك (تجريبي)</p>' +
@@ -239,7 +239,7 @@
     view(
       '<p><a href="#/lessons" class="small">← رجوع للدروس</a></p>' +
       '<section class="card">' +
-        '<span class="badge">' + esc(lesson.tag) + '</span>' +
+        '<span class="pill">' + esc(lesson.tag) + '</span>' +
         '<h2 style="margin-top:10px">' + esc(lesson.title) + '</h2>' +
         '<p class="muted">' + esc(lesson.summary) + '</p>' +
         '<hr class="sep">' + body +
@@ -260,11 +260,11 @@
       return '<a class="lesson' + (locked ? ' locked' : '') + '" href="' + (locked ? '#/unlock' : '#/quiz/' + encodeURIComponent(l.id)) + '">' +
         '<span class="num">' + (i + 1) + '</span>' +
         '<span class="t"><b>' + esc(l.title) + '</b><span>' + esc(l.questions.length) + ' أسئلة · ' + esc(l.tag) + '</span></span>' +
-        (score ? '<span class="badge">' + esc(score) + '</span>' : '') + '</a>';
+        (score ? '<span class="pill">' + esc(score) + '</span>' : '') + '</a>';
     }).join('') : '';
     view(
       '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
-      '<section class="card hero"><h2>اختبر نفسك</h2>' +
+      '<section class="hero-card"><h2>اختبر نفسك</h2>' +
         '<p class="muted">اختار درس، جاوب، واعرف نتيجتك على طول.</p></section>' + list
     );
   }
@@ -286,7 +286,7 @@
 
     view(
       '<p><a href="#/quiz" class="small">← رجوع</a></p>' +
-      '<section class="card"><span class="badge">' + esc(lesson.tag) + '</span>' +
+      '<section class="card"><span class="pill">' + esc(lesson.tag) + '</span>' +
         '<h2 style="margin-top:8px">' + esc(lesson.title) + '</h2>' +
         '<p class="muted">' + esc(lesson.questions.length) + ' أسئلة · التصحيح فوري</p></section>' +
       qs + '<div id="scoreBox"></div>'
@@ -335,7 +335,7 @@
     setTab('');
     view(
       '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
-      '<section class="card hero"><h2>دردش مع الكتاب</h2>' +
+      '<section class="hero-card"><h2>دردش مع الكتاب</h2>' +
         '<p class="muted">اسأل من مناهج الوزارة، والمساعد يجاوب من الكتاب.</p></section>' +
       '<div class="chat" id="chat"></div>' +
       '<div class="askbar"><input id="askInput" type="text" placeholder="اكتب سؤالك هنا…" aria-label="سؤالك">' +
@@ -384,7 +384,7 @@
     var unlocked = isUnlocked();
     view(
       '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
-      '<section class="card"><h2>المذكرات</h2><span class="badge">نسخة تجريبية</span>' +
+      '<section class="card"><h2>المذكرات</h2><span class="pill">نسخة تجريبية</span>' +
         '<p class="muted">المذكرات وباكات الامتحانات بتتباع من المتجر، ولما تشتري بتاخد كود تفعيل بيفتحها هنا.</p>' +
         '<div class="row"><span>حالة الحساب</span><b>' + (unlocked ? 'مفتوح بكود' : 'مقفول') + '</b></div>' +
         '<a class="btn btn-primary" href="#/unlock" style="margin-top:14px">' + (unlocked ? 'إدخال كود تاني' : 'عندي كود تفعيل') + '</a>' +
@@ -420,7 +420,7 @@
     var hasName = !!(student && student.name);
     view(
       '<section class="card"><h2>حسابي</h2>' +
-        '<span class="badge">نسخة تجريبية</span>' +
+        '<span class="pill">نسخة تجريبية</span>' +
         '<div class="row"><span>الاسم</span><b>' + (hasName ? esc(student.name) : 'مش مسجل') + '</b></div>' +
         '<div class="row"><span>الموبايل</span><b dir="ltr">' + (student.phone ? esc(student.phone) : '—') + '</b></div>' +
         '<div class="row"><span>الصف</span><b>' + esc(g ? g.name : student.grade) + '</b></div>' +
@@ -432,7 +432,7 @@
       '</div>' +
       '<a class="btn btn-primary" href="#/start">تعديل الصف أو الاسم</a>' +
       '<button class="btn btn-out" id="logoutBtn" style="margin-top:10px;border-color:rgba(255,92,122,.6);color:#ff9db0">مسح بياناتي من الجهاز</button>' +
-      '<p class="small" style="margin-top:16px">الزمكان — إعداد أ. محمد أشرف · <a href="https://wa.me/201287479146">كلمنا على واتساب</a></p>'
+      '<p class="small" style="margin-top:16px">Three ⚟ Academy — إعداد أ. محمد أشرف · <a href="https://wa.me/201287479146">كلمنا على واتساب</a></p>'
     );
     $('#logoutBtn').addEventListener('click', function () {
       if (!confirm('هيتشال اسمك وتقدمك من الجهاز. متأكد؟')) return;

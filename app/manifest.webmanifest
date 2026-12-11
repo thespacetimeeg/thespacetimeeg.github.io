@@ -1,7 +1,7 @@
 {
-  "name": "الزمكان — رفيق الطالب",
-  "short_name": "الزمكان",
-  "description": "دروس ومراجعة وأسئلة بتصحيح فوري للدراسات الاجتماعية، إعداد أ. محمد أشرف.",
+  "name": "Three ⚟ Academy",
+  "short_name": "Three ⚟",
+  "description": "Three ⚟ Academy — تطبيق الطالب: شرح وأسئلة ومذكرات، إعداد أ. محمد أشرف.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "id": "/app/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#040a0a",
-  "theme_color": "#040a0a",
+  "background_color": "#07040f",
+  "theme_color": "#07040f",
   "icons": [
     {
       "src": "icons/icon-192.png",
