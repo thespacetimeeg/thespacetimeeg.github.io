@@ -1,12 +1,37 @@
-/* الزمكان — رفيق الطالب | v1 (هيكل) */
+/* الزمكان — التطبيق | v2: براندات + أقسام */
 (function () {
   'use strict';
 
-  var AI_ENDPOINT = ''; // لما نربط المساعد الذكي نحط رابط الخدمة هنا
+  var AI_ENDPOINT = ''; // لما نربط «دردش مع الكتاب» نحط رابط الخدمة هنا
   var DEMO_CODES = ['ZM-2026'];
 
-  var LS_STUDENT = 'zmk_student_v1', LS_PROGRESS = 'zmk_progress_v1', LS_UNLOCK = 'zmk_unlock_v1';
+  var LS_STUDENT = 'zmk_student_v1', LS_PROGRESS = 'zmk_progress_v1',
+      LS_UNLOCK = 'zmk_unlock_v1', LS_BRAND = 'zmk_brand_v1', LS_ASK = 'zmk_ask_log';
+
   var DATA = null, student = null, progress = {}, unlocks = { codes: [] };
+  var brand = localStorage.getItem(LS_BRAND) || 'zamakan';
+
+  var BRANDS = [
+    { id: 'zamakan', name: 'الزمكان', sub: 'دراسات اجتماعية' },
+    { id: 'volt', name: 'فولت', sub: 'علوم' },
+    { id: 'deutsch', name: 'دويتش أكاديمي', sub: 'ألماني' }
+  ];
+
+  var SECTIONS = [
+    { id: 'quiz', title: 'اختبر نفسك', icon: '📝', desc: 'أسئلة بتصحيح فوري', route: '#/quiz' },
+    { id: 'explain', title: 'شرح', icon: '📖', desc: 'دروس مشروحة', route: '#/lessons' },
+    { id: 'review', title: 'مراجعة', icon: '🔁', desc: 'مراجعة سريعة قبل الامتحان' },
+    { id: 'chat', title: 'دردش مع الكتاب', icon: '💬', desc: 'مساعد يجاوب من مناهج الوزارة' },
+    { id: 'maps', title: 'اعرف الحكاية على الخريطة', icon: '🗺️', desc: 'خرائط تفاعلية للحكايات' },
+    { id: 'labs', title: 'التجارب العلمية', icon: '🧪', desc: 'تجارب مشروحة خطوة بخطوة' },
+    { id: 'langs', title: 'تعليم اللغات', icon: '🌍', desc: 'ألماني متاح · إنجليزي قريبًا' },
+    { id: 'notes', title: 'المذكرات', icon: '📚', desc: 'صف ← مادة ← ترم' },
+    { id: 'fun', title: 'ترفيه', icon: '🎮', desc: 'ألعاب ومعلومات وفيديوهات' },
+    { id: 'extras', title: 'منوعات', icon: '🎨', desc: 'تلوين واستيكرات' }
+  ];
+
+  // الأقسام المفتوحة لكل براند (الباقي قريبًا)
+  var OPEN = { zamakan: { quiz: '#/quiz', explain: '#/lessons' }, volt: {}, deutsch: {} };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) {
@@ -25,22 +50,25 @@
   unlocks = read(LS_UNLOCK, { codes: [] });
   if (!Array.isArray(unlocks.codes)) unlocks.codes = [];
 
-  /* ---------- data ---------- */
   function loadData() {
     if (DATA) return Promise.resolve(DATA);
     return fetch('data/lessons.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('data ' + r.status); return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); })
       .then(function (j) { DATA = j; return j; });
   }
-
   function gradeById(id) {
     if (!DATA) return null;
     for (var i = 0; i < DATA.grades.length; i++) if (DATA.grades[i].id === id) return DATA.grades[i];
     return null;
   }
   function isUnlocked() { return unlocks.codes.length > 0; }
-
-  /* ---------- shell ---------- */
+  function todayLine() {
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+        .format(new Date());
+    } catch (e) { return new Date().toLocaleDateString('ar-EG'); }
+  }
+  function view(html) { $('#view').innerHTML = html; }
   function setTab(active) {
     var bar = $('#tabbar');
     if (!student) { bar.hidden = true; return; }
@@ -50,9 +78,7 @@
     });
   }
 
-  function view(html) { $('#view').innerHTML = html; }
-
-  /* ---------- views ---------- */
+  /* ---------------- تسجيل ---------------- */
   function renderStart() {
     setTab('');
     var grades = DATA ? DATA.grades : [];
@@ -62,8 +88,8 @@
     }).join('');
     view(
       '<section class="card hero">' +
-        '<h2>أهلاً بيك في الزمكان</h2>' +
-        '<p class="muted">سجّل بياناتك مرة واحدة، وتابع دروسك، حل الأسئلة، وشوف نتيجتك فورًا.</p>' +
+        '<h2>أهلاً بيك</h2>' +
+        '<p class="muted">سجّل مرة واحدة، وتابع دروسك وأسئلتك من الموبايل.</p>' +
       '</section>' +
       '<form id="regForm" class="card" novalidate>' +
         '<h2>تسجيل سريع</h2>' +
@@ -77,13 +103,12 @@
           '<input id="fConsent" type="checkbox" required>' +
           '<label for="fConsent" style="margin:0;font-weight:600">أوافق أنا أو ولي أمري على استخدام التطبيق في الدراسة، وعلى حفظ بياناتي للمتابعة.</label>' +
         '</div>' +
-        '<p class="small" style="margin-top:10px">أقل بيانات ممكنة: الاسم والصف والموبايل. مش بنطلب إيميل ولا كلمة سر.</p>' +
+        '<p class="small" style="margin-top:10px">أقل بيانات ممكنة: الاسم والصف والموبايل.</p>' +
         '<div class="err" id="regErr"></div>' +
         '<button class="btn btn-primary" type="submit" style="margin-top:8px">يلا نبدأ</button>' +
       '</form>' +
-      '<p class="small">التطبيق بيشتغل من غير تحميل من المتجر: من قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» وهو هيفتح زي أي تطبيق.</p>'
+      '<p class="small">من قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» وهيشتغل زي أي تطبيق.</p>'
     );
-
     $('#regForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var name = $('#fName').value.trim();
@@ -101,48 +126,92 @@
     });
   }
 
+  /* ---------------- الرئيسية: براندات + أقسام ---------------- */
   function renderHome() {
+    setTab('#/home');
+    var b = BRANDS.filter(function (x) { return x.id === brand; })[0] || BRANDS[0];
+    var tabs = BRANDS.map(function (x) {
+      return '<button class="brand-tab' + (x.id === brand ? ' on' : '') + '" data-brand="' + x.id + '">' +
+        esc(x.name) + '<small>' + esc(x.sub) + '</small></button>';
+    }).join('');
+
+    var open = OPEN[brand] || {};
+    var grid = SECTIONS.map(function (s) {
+      var route = open[s.id];
+      if (route) {
+        return '<a class="sec" href="' + route + '">' +
+          '<span class="sec-ico">' + s.icon + '</span>' +
+          '<span class="sec-t">' + esc(s.title) + '</span>' +
+          '<span class="sec-d">' + esc(s.desc) + '</span></a>';
+      }
+      return '<div class="sec soon" aria-disabled="true">' +
+        '<span class="soon-badge">قريبًا</span>' +
+        '<span class="sec-ico">' + s.icon + '</span>' +
+        '<span class="sec-t">' + esc(s.title) + '</span>' +
+        '<span class="sec-d">' + esc(s.desc) + '</span></div>';
+    }).join('');
+
+    var brandNote = brand === 'zamakan' ? '' :
+      '<div class="card" style="background:#fff3e2;border-color:#f2d3a6">' +
+        '<b>' + esc(b.name) + ' لسه بيتجهز.</b>' +
+        '<p class="small" style="margin:6px 0 0">المحتوى الشغال دلوقتي في الزمكان بس. الأقسام هتفتح هنا واحدة واحدة.</p>' +
+      '</div>';
+
+    view(
+      '<div class="brands">' + tabs + '</div>' +
+      '<div class="today"><b>' + esc(todayLine()) + '</b><span>' + esc(b.sub) + '</span></div>' +
+      brandNote +
+      '<h2 style="font-size:19px;margin:4px 0 10px">الأقسام</h2>' +
+      '<div class="sec-grid">' + grid + '</div>' +
+      '<p class="note-line">الأقسام اللي عليها «قريبًا» لسه بتتجهز، وهنفتحها واحدة واحدة زي ما اتفقنا.</p>'
+    );
+
+    Array.prototype.forEach.call(document.querySelectorAll('.brand-tab'), function (t) {
+      t.addEventListener('click', function () {
+        brand = t.getAttribute('data-brand');
+        localStorage.setItem(LS_BRAND, brand);
+        renderHome();
+      });
+    });
+  }
+
+  /* ---------------- قايمة الدروس ---------------- */
+  function renderLessons() {
     setTab('#/home');
     var g = gradeById(student.grade);
     var done = 0, total = 0;
-    if (g) g.lessons.forEach(function (l) {
-      total++;
-      if (progress[l.id] && progress[l.id].done) done++;
-    });
+    if (g) g.lessons.forEach(function (l) { total++; if (progress[l.id] && progress[l.id].done) done++; });
     var pct = total ? Math.round(done / total * 100) : 0;
-    var list = '';
-    if (g) {
-      list = g.lessons.map(function (l, i) {
-        var locked = l.locked && !isUnlocked();
-        return '<a class="lesson' + (locked ? ' locked' : '') + '" href="' + (locked ? '#/unlock' : '#/lesson/' + encodeURIComponent(l.id)) + '">' +
-          '<span class="num">' + (locked ? '🔒' : (i + 1)) + '</span>' +
-          '<span class="t"><b>' + esc(l.title) + '</b>' +
-          '<span>' + esc(l.tag) + ' · ' + esc(l.minutes) + ' دقيقة' + (l.demo ? ' · محتوى تجريبي' : '') + '</span></span>' +
-          (progress[l.id] && progress[l.id].done ? '<span class="badge">خلصته</span>' : '') +
-        '</a>';
-      }).join('');
-    }
-    var soon = (DATA ? DATA.grades : []).filter(function (x) { return x.soon; })
-      .map(function (x) { return '<span class="chip">' + esc(x.name) + ' — قريبًا</span>'; }).join('');
+    var list = g ? g.lessons.map(function (l, i) {
+      var locked = l.locked && !isUnlocked();
+      return '<a class="lesson' + (locked ? ' locked' : '') + '" href="' + (locked ? '#/unlock' : '#/lesson/' + encodeURIComponent(l.id)) + '">' +
+        '<span class="num">' + (locked ? '🔒' : (i + 1)) + '</span>' +
+        '<span class="t"><b>' + esc(l.title) + '</b><span>' + esc(l.tag) + ' · ' + esc(l.minutes) + ' دقيقة' +
+        (l.demo ? ' · محتوى تجريبي' : '') + '</span></span>' +
+        (progress[l.id] && progress[l.id].done ? '<span class="badge">خلصته</span>' : '') + '</a>';
+    }).join('') : '';
 
     view(
-      '<section class="card hero">' +
-        '<h2>أهلاً يا ' + esc(student.name.split(' ')[0]) + '</h2>' +
+      '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
+      '<section class="card hero"><h2>شرح</h2>' +
         '<p class="muted">' + esc(g ? g.name + ' — ' + g.subject : '') + '</p>' +
         '<div class="progressbar"><i style="width:' + pct + '%"></i></div>' +
         '<p class="small" style="color:#cfe0f7;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس</p>' +
-      '</section>' +
-      '<h2 style="font-size:19px;margin:18px 0 10px">الدروس</h2>' +
-      list +
-      (soon ? '<p class="small" style="margin:16px 0 8px">هيفتح قريب:</p><div class="chip-row">' + soon + '</div>' : '') +
-      '<a class="btn btn-out" href="#/library" style="margin-top:8px">المكتبة المدفوعة 🔒</a>'
+      '</section>' + list
     );
+  }
+
+  /* ---------------- الدرس ---------------- */
+  function lessonById(id) {
+    var g = gradeById(student.grade);
+    var found = null;
+    if (g) g.lessons.forEach(function (l) { if (l.id === id) found = l; });
+    return found;
   }
 
   function renderLesson(id) {
     setTab('#/home');
-    var g = gradeById(student.grade), lesson = null;
-    if (g) g.lessons.forEach(function (l) { if (l.id === id) lesson = l; });
+    var lesson = lessonById(id);
     if (!lesson) { location.hash = '#/home'; return; }
     if (lesson.locked && !isUnlocked()) { location.hash = '#/unlock'; return; }
 
@@ -150,6 +219,45 @@
       if (p.indexOf('## ') === 0) return '<h3 style="font-size:17px;margin:16px 0 6px">' + esc(p.slice(3)) + '</h3>';
       return '<p style="margin:0 0 12px">' + esc(p) + '</p>';
     }).join('');
+
+    view(
+      '<p><a href="#/lessons" class="small">← رجوع للدروس</a></p>' +
+      '<section class="card">' +
+        '<span class="badge">' + esc(lesson.tag) + '</span>' +
+        '<h2 style="margin-top:10px">' + esc(lesson.title) + '</h2>' +
+        '<p class="muted">' + esc(lesson.summary) + '</p>' +
+        '<hr class="sep">' + body +
+        (lesson.video ? '<div class="video">' + esc(lesson.video) + '</div>' : '') +
+      '</section>' +
+      '<a class="btn btn-blue" href="#/quiz/' + encodeURIComponent(lesson.id) + '">اختبر نفسك على الدرس</a>'
+    );
+  }
+
+  /* ---------------- اختبر نفسك ---------------- */
+  function renderQuizList() {
+    setTab('#/quiz');
+    var g = gradeById(student.grade);
+    var list = g ? g.lessons.map(function (l, i) {
+      var pr = progress[l.id] || {};
+      var score = pr.score != null ? pr.score + '/' + l.questions.length : '';
+      var locked = l.locked && !isUnlocked();
+      return '<a class="lesson' + (locked ? ' locked' : '') + '" href="' + (locked ? '#/unlock' : '#/quiz/' + encodeURIComponent(l.id)) + '">' +
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<span class="t"><b>' + esc(l.title) + '</b><span>' + esc(l.questions.length) + ' أسئلة · ' + esc(l.tag) + '</span></span>' +
+        (score ? '<span class="badge">' + esc(score) + '</span>' : '') + '</a>';
+    }).join('') : '';
+    view(
+      '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
+      '<section class="card hero"><h2>اختبر نفسك</h2>' +
+        '<p class="muted">اختار درس، جاوب، واعرف نتيجتك على طول.</p></section>' + list
+    );
+  }
+
+  function renderQuiz(id) {
+    setTab('#/quiz');
+    var lesson = lessonById(id);
+    if (!lesson) { location.hash = '#/quiz'; return; }
+    if (lesson.locked && !isUnlocked()) { location.hash = '#/unlock'; return; }
 
     var qs = lesson.questions.map(function (q, qi) {
       var opts = q.options.map(function (o, oi) {
@@ -161,44 +269,41 @@
     }).join('');
 
     view(
-      '<p><a href="#/home" class="small">← رجوع للدروس</a></p>' +
-      '<section class="card">' +
-        '<span class="badge">' + esc(lesson.tag) + '</span>' +
-        '<h2 style="margin-top:10px">' + esc(lesson.title) + '</h2>' +
-        '<p class="muted">' + esc(lesson.summary) + '</p>' +
-        '<hr class="sep">' + body +
-        (lesson.video ? '<div class="video">' + esc(lesson.video) + '</div>' : '') +
-      '</section>' +
-      '<h2 style="font-size:19px;margin:18px 0 10px">أسئلة على الدرس</h2>' +
-      qs +
-      '<a class="btn btn-blue" href="#/ask" style="margin-top:6px">في حاجة مش فاهمها؟ اسأل المساعد</a>'
+      '<p><a href="#/quiz" class="small">← رجوع</a></p>' +
+      '<section class="card"><span class="badge">' + esc(lesson.tag) + '</span>' +
+        '<h2 style="margin-top:8px">' + esc(lesson.title) + '</h2>' +
+        '<p class="muted">' + esc(lesson.questions.length) + ' أسئلة · التصحيح فوري</p></section>' +
+      qs + '<div id="scoreBox"></div>'
     );
 
-    var answered = (progress[lesson.id] && progress[lesson.id].answered) || {};
+    var pr = progress[lesson.id] || { answered: {} };
+    pr.answered = pr.answered || {};
     Array.prototype.forEach.call(document.querySelectorAll('.q'), function (box) {
       var qi = +box.getAttribute('data-qbox');
       var q = lesson.questions[qi];
-      if (answered[qi] != null) markAnswered(box, q, answered[qi], true);
+      if (pr.answered[qi] != null) markAnswered(box, q, pr.answered[qi]);
       box.addEventListener('click', function (e) {
         var b = e.target.closest('.opt');
         if (!b || box.dataset.done === '1') return;
         var oi = +b.getAttribute('data-o');
-        markAnswered(box, q, oi, false);
-        var pr = progress[lesson.id] || { answered: {} };
-        pr.answered = pr.answered || {};
+        markAnswered(box, q, oi);
         pr.answered[qi] = oi;
         pr.done = lesson.questions.every(function (_, k) { return pr.answered[k] != null; });
         pr.score = lesson.questions.reduce(function (s, qq, k) { return s + (pr.answered[k] === qq.answer ? 1 : 0); }, 0);
         progress[lesson.id] = pr;
         write(LS_PROGRESS, progress);
+        if (pr.done) {
+          $('#scoreBox').innerHTML = '<div class="card" style="background:#e9f9ef;border-color:#bfe8cd">' +
+            '<b>نتيجتك: ' + pr.score + ' من ' + lesson.questions.length + '</b>' +
+            '<p class="small" style="margin:6px 0 0">' + (pr.score === lesson.questions.length ? 'ممتاز، خلصت الدرس صح.' : 'راجع الشرح وحاول تاني في اللي غلط.') + '</p></div>';
+        }
       });
     });
   }
 
-  function markAnswered(box, q, chosen, replay) {
+  function markAnswered(box, q, chosen) {
     box.dataset.done = '1';
-    var btns = box.querySelectorAll('.opt');
-    Array.prototype.forEach.call(btns, function (b) {
+    Array.prototype.forEach.call(box.querySelectorAll('.opt'), function (b) {
       var oi = +b.getAttribute('data-o');
       b.disabled = true;
       if (oi === q.answer) b.classList.add('correct');
@@ -209,52 +314,42 @@
     ex.textContent = (chosen === q.answer ? '✅ صح. ' : '❌ الإجابة الصح: ' + q.options[q.answer] + '. ') + (q.explain || '');
   }
 
+  /* ---------------- دردش مع الكتاب (واجهة، الخدمة لسه) ---------------- */
   function renderAsk() {
-    setTab('#/ask');
+    setTab('');
     view(
-      '<section class="card hero">' +
-        '<h2>اسأل في الدرس</h2>' +
-        '<p class="muted">اكتب سؤالك بالعامية أو بالفصحى، والمساعد يجاوب من الكتاب.</p>' +
-      '</section>' +
+      '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
+      '<section class="card hero"><h2>دردش مع الكتاب</h2>' +
+        '<p class="muted">اسأل من مناهج الوزارة، والمساعد يجاوب من الكتاب.</p></section>' +
       '<div class="chat" id="chat"></div>' +
-      '<div class="askbar">' +
-        '<input id="askInput" type="text" placeholder="اكتب سؤالك هنا…" aria-label="سؤالك">' +
-        '<button class="btn btn-primary" id="askSend" style="width:auto;padding:13px 18px">اسأل</button>' +
-      '</div>' +
-      '<p class="small" style="margin-top:14px">الإجابة من محتوى المنهج، ومش بديل عن المدرس. لو السؤال مش في الدرس، المساعد بيقولك.</p>'
+      '<div class="askbar"><input id="askInput" type="text" placeholder="اكتب سؤالك هنا…" aria-label="سؤالك">' +
+        '<button class="btn btn-primary" id="askSend" style="width:auto;padding:13px 18px">اسأل</button></div>' +
+      '<p class="small" style="margin-top:14px">الإجابة من محتوى المنهج، ومش بديل عن المدرس.</p>'
     );
-
     var chat = $('#chat');
-    var log = read('zmk_ask_log', []);
+    var log = read(LS_ASK, []);
     log.slice(-20).forEach(function (m) { addMsg(chat, m.role, m.text); });
-    if (!log.length) addMsg(chat, 'note', 'المساعد الذكي هيتفعّل بعد ربط الخدمة. لحد ساعتها اسأل مستر محمد على واتساب.');
+    if (!log.length) addMsg(chat, 'note', 'القسم ده هيتفعّل قريب. لحد ساعتها اسأل مستر محمد على واتساب.');
 
     function send() {
-      var inp = $('#askInput');
-      var q = inp.value.trim();
+      var inp = $('#askInput'), q = inp.value.trim();
       if (!q) return;
       inp.value = '';
-      addMsg(chat, 'me', q);
-      log.push({ role: 'me', text: q });
+      addMsg(chat, 'me', q); log.push({ role: 'me', text: q });
       if (!AI_ENDPOINT) {
-        addMsg(chat, 'note', 'الخدمة لسه مش متوصلة، سؤالك اتسجل وهيرجعلك عليه.');
+        addMsg(chat, 'note', 'الخدمة لسه مش متوصلة، سؤالك اتسجل.');
         log.push({ role: 'note', text: 'الخدمة لسه مش متوصلة.' });
-        write('zmk_ask_log', log);
-        return;
+        write(LS_ASK, log); return;
       }
       addMsg(chat, 'ai', '…');
-      fetch(AI_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, grade: student.grade })
-      }).then(function (r) { return r.json(); })
+      fetch(AI_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q, grade: student.grade }) })
+        .then(function (r) { return r.json(); })
         .then(function (j) {
           chat.lastElementChild.textContent = j.answer || 'مقدرتش ألاقي إجابة في الدرس.';
-          log.push({ role: 'ai', text: j.answer || '' });
-          write('zmk_ask_log', log);
+          log.push({ role: 'ai', text: j.answer || '' }); write(LS_ASK, log);
         })
-        .catch(function () {
-          chat.lastElementChild.textContent = 'حصلت مشكلة في الاتصال. جرب تاني.';
-        });
+        .catch(function () { chat.lastElementChild.textContent = 'حصلت مشكلة في الاتصال. جرب تاني.'; });
     }
     $('#askSend').addEventListener('click', send);
     $('#askInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
@@ -267,34 +362,30 @@
     chat.appendChild(d);
   }
 
+  /* ---------------- المكتبة وكود التفعيل ---------------- */
   function renderLibrary() {
-    setTab('#/home');
+    setTab('');
     var unlocked = isUnlocked();
     view(
-      '<p><a href="#/home" class="small">← رجوع</a></p>' +
-      '<section class="card">' +
-        '<h2>المكتبة المدفوعة</h2>' +
+      '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
+      '<section class="card"><h2>المذكرات</h2>' +
         '<p class="muted">المذكرات وباكات الامتحانات بتتباع من المتجر، ولما تشتري بتاخد كود تفعيل بيفتحها هنا.</p>' +
         '<div class="row"><span>حالة الحساب</span><b>' + (unlocked ? 'مفتوح بكود' : 'مقفول') + '</b></div>' +
         '<a class="btn btn-primary" href="#/unlock" style="margin-top:14px">' + (unlocked ? 'إدخال كود تاني' : 'عندي كود تفعيل') + '</a>' +
         '<a class="btn btn-out" href="https://basata.shop" style="margin-top:10px">اشتري من المتجر</a>' +
-      '</section>' +
-      '<p class="small">الدفع بيتم في المتجر (إنستاباي أو محفظة موبايل). مفيش أي دفع إلكتروني جوه التطبيق.</p>'
+      '</section><p class="small">الدفع في المتجر (إنستاباي أو محفظة موبايل). مفيش دفع إلكتروني جوه التطبيق.</p>'
     );
   }
 
   function renderUnlock() {
-    setTab('#/home');
+    setTab('');
     view(
       '<p><a href="#/home" class="small">← رجوع</a></p>' +
-      '<form class="card" id="unlockForm">' +
-        '<h2>كود التفعيل</h2>' +
+      '<form class="card" id="unlockForm"><h2>كود التفعيل</h2>' +
         '<p class="muted">الكود بيجيلك بعد الشراء من المتجر.</p>' +
-        '<label for="code">الكود</label>' +
-        '<input id="code" type="text" placeholder="ZM-XXXX" autocapitalize="characters">' +
+        '<label for="code">الكود</label><input id="code" type="text" placeholder="ZM-XXXX" autocapitalize="characters">' +
         '<div class="err" id="codeErr"></div>' +
-        '<button class="btn btn-primary" type="submit" style="margin-top:8px">افتح</button>' +
-      '</form>'
+        '<button class="btn btn-primary" type="submit" style="margin-top:8px">افتح</button></form>'
     );
     $('#unlockForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -306,12 +397,12 @@
     });
   }
 
+  /* ---------------- حسابي ---------------- */
   function renderProfile() {
     setTab('#/profile');
     var g = gradeById(student.grade);
     view(
-      '<section class="card">' +
-        '<h2>حسابي</h2>' +
+      '<section class="card"><h2>حسابي</h2>' +
         '<div class="row"><span>الاسم</span><b>' + esc(student.name) + '</b></div>' +
         '<div class="row"><span>الصف</span><b>' + esc(g ? g.name : student.grade) + '</b></div>' +
         '<div class="row"><span>الموبايل</span><b dir="ltr">' + esc(student.phone) + '</b></div>' +
@@ -319,7 +410,7 @@
       '</section>' +
       '<button class="btn btn-out" id="editBtn">تعديل بياناتي</button>' +
       '<button class="btn btn-out" id="logoutBtn" style="margin-top:10px;border-color:#c0392b;color:#c0392b">تسجيل الخروج</button>' +
-      '<p class="small" style="margin-top:16px">بياناتك محفوظة على جهازك بس في النسخة دي. لما نربط الحساب بالسيرفر هنقولك قبل ما نرفع أي حاجة.</p>' +
+      '<p class="small" style="margin-top:16px">بياناتك محفوظة على جهازك بس في النسخة دي.</p>' +
       '<p class="small">الزمكان — إعداد أ. محمد أشرف · <a href="https://wa.me/201287479146">كلمنا على واتساب</a></p>'
     );
     $('#editBtn').addEventListener('click', function () { location.hash = '#/start'; });
@@ -331,36 +422,32 @@
     });
   }
 
-  /* ---------- router ---------- */
+  /* ---------------- router ---------------- */
   function route() {
     loadData().then(function () {
       window.scrollTo(0, 0);
       var h = location.hash || '#/start';
       if (!student && h !== '#/start') { location.hash = '#/start'; return; }
-      if (student && h === '#/start' && !/edit/.test(location.search)) { location.hash = '#/home'; return; }
+      if (student && h === '#/start' && !sessionStorage.getItem('zmk_edit')) { location.hash = '#/home'; return; }
       if (h === '#/start') return renderStart();
       if (h === '#/home') return renderHome();
+      if (h === '#/lessons') return renderLessons();
+      if (h === '#/quiz') return renderQuizList();
+      if (h.indexOf('#/quiz/') === 0) return renderQuiz(decodeURIComponent(h.slice(7)));
+      if (h.indexOf('#/lesson/') === 0) return renderLesson(decodeURIComponent(h.slice(9)));
       if (h === '#/ask') return renderAsk();
       if (h === '#/library') return renderLibrary();
       if (h === '#/unlock') return renderUnlock();
       if (h === '#/profile') return renderProfile();
-      if (h.indexOf('#/lesson/') === 0) return renderLesson(decodeURIComponent(h.slice(9)));
       renderHome();
-    }).catch(function (e) {
+    }).catch(function () {
       view('<div class="card"><h2>مشكلة في التحميل</h2><p class="muted">جرب تحدّث الصفحة.</p></div>');
     });
   }
 
-  window.addEventListener('hashchange', route);
-  window.addEventListener('DOMContentLoaded', function () {
-    route();
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    }
-  });
-  if (document.readyState !== 'loading') { /* already parsed */ }
+  window.addEventListener('hashchange', function () { sessionStorage.removeItem('zmk_edit'); route(); });
+  window.addEventListener('DOMContentLoaded', route);
 
-  /* ---------- install ---------- */
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferred = e;
@@ -368,9 +455,7 @@
   });
   document.addEventListener('click', function (e) {
     if (e.target && e.target.id === 'installBtn' && deferred) {
-      deferred.prompt();
-      deferred = null;
-      e.target.hidden = true;
+      deferred.prompt(); deferred = null; e.target.hidden = true;
     }
   });
   window.addEventListener('appinstalled', function () { var b = $('#installBtn'); if (b) b.hidden = true; });
