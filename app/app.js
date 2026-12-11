@@ -334,6 +334,7 @@
   /* ---------- router ---------- */
   function route() {
     loadData().then(function () {
+      window.scrollTo(0, 0);
       var h = location.hash || '#/start';
       if (!student && h !== '#/start') { location.hash = '#/start'; return; }
       if (student && h === '#/start' && !/edit/.test(location.search)) { location.hash = '#/home'; return; }
