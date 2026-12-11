@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2891 544" width="2891" height="544">
   <title>Three wordmark - neon</title>
-  <g transform="translate(83.200 452.889) scale(0.520000 -0.520000)"><path d="M524 695V602H339V0H225V602H39V695Z" fill="#F4F0FF"/></g>
-  <g transform="translate(511.681 452.889) scale(0.520000 -0.520000)"><path d="M630 695V0H516V304H189V0H75V695H189V397H516V695Z" fill="#F4F0FF"/></g>
-  <g transform="translate(1013.475 452.889) scale(0.520000 -0.520000)"><path d="M436 0 276 278H189V0H75V695H315Q395 695 450.5 667.0Q506 639 533.5 592.0Q561 545 561 487Q561 419 521.5 363.5Q482 308 400 288L572 0ZM189 369H315Q379 369 411.5 401.0Q444 433 444 487Q444 541 412.0 571.5Q380 602 315 602H189Z" fill="#F4F0FF"/></g>
-  <g transform="translate(1477.316 452.889) scale(0.520000 -0.520000)"><path d="M189 603V399H429V306H189V93H459V0H75V696H459V603Z" fill="#F4F0FF"/></g>
-  <g transform="translate(1885.000 452.889) scale(0.520000 -0.520000)"><path d="M189 603V399H429V306H189V93H459V0H75V696H459V603Z" fill="#F4F0FF"/></g>
+  <g transform="translate(83.200 452.889) scale(0.520000 -0.520000)"><path d="M524 695V602H339V0H225V602H39V695Z" fill="#0E2A2C"/></g>
+  <g transform="translate(511.681 452.889) scale(0.520000 -0.520000)"><path d="M630 695V0H516V304H189V0H75V695H189V397H516V695Z" fill="#0E2A2C"/></g>
+  <g transform="translate(1013.475 452.889) scale(0.520000 -0.520000)"><path d="M436 0 276 278H189V0H75V695H315Q395 695 450.5 667.0Q506 639 533.5 592.0Q561 545 561 487Q561 419 521.5 363.5Q482 308 400 288L572 0ZM189 369H315Q379 369 411.5 401.0Q444 433 444 487Q444 541 412.0 571.5Q380 602 315 602H189Z" fill="#0E2A2C"/></g>
+  <g transform="translate(1477.316 452.889) scale(0.520000 -0.520000)"><path d="M189 603V399H429V306H189V93H459V0H75V696H459V603Z" fill="#0E2A2C"/></g>
+  <g transform="translate(1885.000 452.889) scale(0.520000 -0.520000)"><path d="M189 603V399H429V306H189V93H459V0H75V696H459V603Z" fill="#0E2A2C"/></g>
   <g transform="translate(2334.284 83.200) scale(8.260029) translate(-27.190 -27.183)">
-    <path d="M 27.190 48.299 L 68.916 27.569 L 73.294 39.597 L 28.005 50.538 Z" fill="#F4F0FF"/>
-    <circle cx="71.105" cy="33.583" r="6.400" fill="#F4F0FF"/>
-    <path d="M 27.700 48.823 L 78.000 43.600 L 78.000 56.400 L 27.700 51.177 Z" fill="#F4F0FF"/>
-    <circle cx="78.000" cy="50.000" r="6.400" fill="#F4F0FF"/>
-    <path d="M 28.005 49.462 L 73.294 60.403 L 68.916 72.431 L 27.190 51.701 Z" fill="#F4F0FF"/>
-    <circle cx="71.105" cy="66.417" r="6.400" fill="#F4F0FF"/>
+    <path d="M 27.190 48.299 L 68.916 27.569 L 73.294 39.597 L 28.005 50.538 Z" fill="#0E2A2C"/>
+    <circle cx="71.105" cy="33.583" r="6.400" fill="#0E2A2C"/>
+    <path d="M 27.700 48.823 L 78.000 43.600 L 78.000 56.400 L 27.700 51.177 Z" fill="#0E2A2C"/>
+    <circle cx="78.000" cy="50.000" r="6.400" fill="#0E2A2C"/>
+    <path d="M 28.005 49.462 L 73.294 60.403 L 68.916 72.431 L 27.190 51.701 Z" fill="#0E2A2C"/>
+    <circle cx="71.105" cy="66.417" r="6.400" fill="#0E2A2C"/>
   </g>
 </svg>
