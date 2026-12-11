@@ -30,7 +30,7 @@ a{color:var(--accent);text-decoration:none}
 header{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);
   background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.78));
   border-bottom:1px solid var(--line)}
-.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:11px;padding-bottom:11px}
 .logo{display:flex;align-items:center;gap:9px}
 .logo .badge{width:34px;height:34px;flex:0 0 auto;border-radius:50%;
   filter:drop-shadow(0 0 8px rgba(15,191,159,.45))}

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 11;               // يترفع مع كل نشر، ويقارن بـversion.json
+  var APP_VERSION = 12;               // يترفع مع كل نشر، ويقارن بـversion.json
   var AI_ENDPOINT = ''; // لما نربط «دردش مع الكتاب» نحط رابط الخدمة هنا
   var DEMO_CODES = ['ZM-2026'];
 
@@ -103,7 +103,7 @@
     var cards = grades.map(function (g) {
       return '<button class="grade-card" type="button" data-grade="' + esc(g.id) + '"' + (g.soon ? ' disabled' : '') + '>' +
         '<span><b>' + esc(g.name) + '</b><span>' + esc(g.subject) + (g.soon ? ' · قريبًا' : '') + '</span></span>' +
-        (g.soon ? '' : '<span class="arrow">←</span>') + '</button>';
+        (g.soon ? '' : '<span class="arrow"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>') + '</button>';
     }).join('');
     view(
       '<section class="hero-card">' +
