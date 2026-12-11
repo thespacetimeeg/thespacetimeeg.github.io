@@ -17,17 +17,34 @@
     { id: 'deutsch', name: 'Deutsch Academy', sub: 'ألماني' }
   ];
 
+
+  var ICONS = {
+    quiz: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
+    explain: '<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/>',
+    review: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-4.5A8 8 0 0 1 13 4a8 8 0 0 1 8 8Z"/>',
+    maps: '<path d="m9 4 6 2 6-2v14l-6 2-6-2-6 2V6l6-2Z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
+    labs: '<path d="M9 3h6"/><path d="M10 3v6L5 18a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18L14 9V3"/>',
+    langs: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18Z"/>',
+    notes: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+    fun: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>',
+    extras: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-2 1-2h2a4 4 0 0 0 4-4 9 9 0 0 0-9-10Z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>'
+  };
+  function ico(name) {
+    return '<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+
   var SECTIONS = [
-    { id: 'quiz', title: 'اختبر نفسك', icon: '📝', desc: 'أسئلة بتصحيح فوري', route: '#/quiz' },
-    { id: 'explain', title: 'شرح', icon: '📖', desc: 'دروس مشروحة', route: '#/lessons' },
-    { id: 'review', title: 'مراجعة', icon: '🔁', desc: 'مراجعة سريعة قبل الامتحان' },
-    { id: 'chat', title: 'دردش مع الكتاب', icon: '💬', desc: 'مساعد يجاوب من مناهج الوزارة' },
-    { id: 'maps', title: 'اعرف الحكاية على الخريطة', icon: '🗺️', desc: 'خرائط تفاعلية للحكايات' },
-    { id: 'labs', title: 'التجارب العلمية', icon: '🧪', desc: 'تجارب مشروحة خطوة بخطوة' },
-    { id: 'langs', title: 'تعليم اللغات', icon: '🌍', desc: 'ألماني متاح · إنجليزي قريبًا' },
-    { id: 'notes', title: 'المذكرات', icon: '📚', desc: 'صف ← مادة ← ترم' },
-    { id: 'fun', title: 'ترفيه', icon: '🎮', desc: 'ألعاب ومعلومات وفيديوهات' },
-    { id: 'extras', title: 'منوعات', icon: '🎨', desc: 'تلوين واستيكرات' }
+    { id: 'quiz', title: 'اختبر نفسك', icon: 'quiz', desc: 'أسئلة بتصحيح فوري', route: '#/quiz' },
+    { id: 'explain', title: 'شرح', icon: 'explain', desc: 'دروس مشروحة', route: '#/lessons' },
+    { id: 'review', title: 'مراجعة', icon: 'review', desc: 'مراجعة سريعة قبل الامتحان' },
+    { id: 'chat', title: 'دردش مع الكتاب', icon: 'chat', desc: 'مساعد يجاوب من مناهج الوزارة' },
+    { id: 'maps', title: 'اعرف الحكاية على الخريطة', icon: 'maps', desc: 'خرائط تفاعلية للحكايات' },
+    { id: 'labs', title: 'التجارب العلمية', icon: 'labs', desc: 'تجارب مشروحة خطوة بخطوة' },
+    { id: 'langs', title: 'تعليم اللغات', icon: 'langs', desc: 'ألماني متاح · إنجليزي قريبًا' },
+    { id: 'notes', title: 'المذكرات', icon: 'notes', desc: 'صف ← مادة ← ترم' },
+    { id: 'fun', title: 'ترفيه', icon: 'fun', desc: 'ألعاب ومعلومات وفيديوهات' },
+    { id: 'extras', title: 'منوعات', icon: 'extras', desc: 'تلوين واستيكرات' }
   ];
 
   // الأقسام المفتوحة لكل براند (الباقي قريبًا)
@@ -82,26 +99,24 @@
   function renderStart() {
     setTab('');
     var grades = DATA ? DATA.grades : [];
-    var opts = grades.map(function (g) {
-      return '<option value="' + esc(g.id) + '"' + (g.soon ? ' disabled' : '') +
-        (student && student.grade === g.id ? ' selected' : '') + '>' +
-        esc(g.name) + (g.soon ? ' — قريبًا' : '') + '</option>';
+    var cards = grades.map(function (g) {
+      return '<button class="grade-card" type="button" data-grade="' + esc(g.id) + '"' + (g.soon ? ' disabled' : '') + '>' +
+        '<span><b>' + esc(g.name) + '</b><span>' + esc(g.subject) + (g.soon ? ' · قريبًا' : '') + '</span></span>' +
+        (g.soon ? '' : '<span class="arrow">←</span>') + '</button>';
     }).join('');
     view(
       '<section class="hero-card">' +
-        '<h2>أهلاً بيك في الزمكان</h2>' +
-        '<p class="muted">اختار صفك وابدأ على طول. مفيش تسجيل مطلوب في النسخة دي.</p>' +
+        '<h2>أهلاً بيك في Three ⚟ Academy</h2>' +
+        '<p class="muted">اختار صفك وابدأ على طول.</p>' +
       '</section>' +
       '<div class="card">' +
         '<h2>اختار صفك</h2>' +
-        '<label for="fGrade">الصف</label>' +
-        '<select id="fGrade">' + opts + '</select>' +
-        '<button class="btn btn-primary" id="openBtn" style="margin-top:14px">افتح الدروس</button>' +
-        '<p class="small" style="margin-top:10px">الدروس والأسئلة مفتوحة من غير اسم ولا موبايل.</p>' +
+        '<p class="muted">الدروس والأسئلة مفتوحة من غير اسم ولا موبايل.</p>' +
+        '<div class="grade-list">' + cards + '</div>' +
       '</div>' +
       '<form class="card" id="nameForm" novalidate>' +
         '<h2>اسمك (اختياري)</h2>' +
-        '<p class="muted">لو حبيت اسمك يبان في حسابك على الجهاز. مش مطلوب خالص.</p>' +
+        '<p class="muted">لو حبيت اسمك يبان في حسابك على الجهاز.</p>' +
         '<label for="fName">الاسم</label>' +
         '<input id="fName" type="text" autocomplete="name" placeholder="اكتب اسمك" value="' + esc(student && student.name ? student.name : '') + '">' +
         '<label for="fPhone">رقم الموبايل (اختياري)</label>' +
@@ -109,17 +124,17 @@
         '<div class="check"><input id="fConsent" type="checkbox"' + (student && student.consent ? ' checked' : '') + '>' +
           '<label for="fConsent" style="margin:0;font-weight:600">أوافق أنا أو ولي أمري على حفظ الاسم والموبايل على الجهاز.</label></div>' +
         '<div class="err" id="nameErr"></div>' +
-        '<button class="btn btn-out" type="submit" style="margin-top:10px">حفظ الاسم</button>' +
-      '</form>' +
-      '<p class="note-line">النسخة دي تجريبية: مفيش حسابات على سيرفر، وكل حاجة بتتحفظ على جهازك.</p>'
+        '<button class="btn btn-out" type="submit" style="margin-top:12px">حفظ الاسم</button>' +
+      '</form>'
     );
 
-    $('#openBtn').addEventListener('click', function () {
-      var grade = $('#fGrade').value;
-      if (!grade) return;
-      student = Object.assign({}, student || {}, { grade: grade, at: (student && student.at) || new Date().toISOString() });
-      write(LS_STUDENT, student);
-      location.hash = '#/home';
+    Array.prototype.forEach.call(document.querySelectorAll('.grade-card'), function (c) {
+      c.addEventListener('click', function () {
+        if (c.disabled) return;
+        student = Object.assign({}, student || {}, { grade: c.getAttribute('data-grade'), at: (student && student.at) || new Date().toISOString() });
+        write(LS_STUDENT, student);
+        location.hash = '#/home';
+      });
     });
 
     $('#nameForm').addEventListener('submit', function (e) {
@@ -155,27 +170,26 @@
       var route = open[s.id];
       if (route) {
         return '<a class="sec" href="' + route + '">' +
-          '<span class="sec-ico">' + s.icon + '</span>' +
+          '<span class="sec-ico">' + ico(s.icon) + '</span>' +
           '<span class="sec-t">' + esc(s.title) + '</span>' +
           '<span class="sec-d">' + esc(s.desc) + '</span></a>';
       }
       return '<div class="sec soon" aria-disabled="true">' +
         '<span class="soon-badge">قريبًا</span>' +
-        '<span class="sec-ico">' + s.icon + '</span>' +
+        '<span class="sec-ico">' + ico(s.icon) + '</span>' +
         '<span class="sec-t">' + esc(s.title) + '</span>' +
         '<span class="sec-d">' + esc(s.desc) + '</span></div>';
     }).join('');
 
     var brandNote = brand === 'zamakan' ? '' :
-      '<div class="card" style="background:rgba(255,228,94,.10);border-color:rgba(255,228,94,.45)">' +
-        '<b style="color:#fff6cf">' + esc(b.name) + ' لسه بيتجهز.</b>' +
+      '<div class="card" style="background:#e8faf5;border-color:rgba(15,191,159,.40)">' +
+        '<b style="color:#0a6b60">' + esc(b.name) + ' لسه بيتجهز.</b>' +
         '<p class="small" style="margin:6px 0 0">المحتوى الشغال دلوقتي في الزمكان بس. الأقسام هتفتح هنا واحدة واحدة.</p>' +
       '</div>';
 
     view(
       '<div class="brands">' + tabs + '</div>' +
-      '<div class="today"><b>' + esc(todayLine()) + '</b><span>' + esc(b.sub) +
-        ' · <em style="font-style:normal;color:var(--accent);font-weight:900">نسخة تجريبية</em></span></div>' +
+      '<div class="today"><b>' + esc(todayLine()) + '</b><span>' + esc(b.sub) + '</span></div>' +
       brandNote +
       '<h2 style="font-size:19px;margin:4px 0 10px">الأقسام</h2>' +
       '<div class="sec-grid">' + grid + '</div>' +
@@ -212,7 +226,7 @@
       '<section class="hero-card"><h2>شرح</h2>' +
         '<p class="muted">' + esc(g ? g.name + ' — ' + g.subject : '') + '</p>' +
         '<div class="progressbar"><i style="width:' + pct + '%"></i></div>' +
-        '<p class="small" style="color:#cfe0f7;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس · تقدمك محفوظ على جهازك (تجريبي)</p>' +
+        '<p class="small" style="color:#cfe0f7;margin:6px 0 0">خلصت ' + done + ' من ' + total + ' دروس</p>' +
       '</section>' + list
     );
   }
@@ -309,7 +323,7 @@
         progress[lesson.id] = pr;
         write(LS_PROGRESS, progress);
         if (pr.done) {
-          $('#scoreBox').innerHTML = '<div class="card" style="background:rgba(47,255,176,.12);border-color:rgba(47,255,176,.45)">' +
+          $('#scoreBox').innerHTML = '<div class="card" style="background:#e8faf5;border-color:rgba(15,191,159,.40)">' +
             '<b>نتيجتك: ' + pr.score + ' من ' + lesson.questions.length + '</b>' +
             '<p class="small" style="margin:6px 0 0">' + (pr.score === lesson.questions.length ? 'ممتاز، خلصت الدرس صح.' : 'راجع الشرح وحاول تاني في اللي غلط.') + '</p></div>';
         }
@@ -384,7 +398,7 @@
     var unlocked = isUnlocked();
     view(
       '<p><a href="#/home" class="small">← الرئيسية</a></p>' +
-      '<section class="card"><h2>المذكرات</h2><span class="pill">نسخة تجريبية</span>' +
+      '<section class="card"><h2>المذكرات</h2>' +
         '<p class="muted">المذكرات وباكات الامتحانات بتتباع من المتجر، ولما تشتري بتاخد كود تفعيل بيفتحها هنا.</p>' +
         '<div class="row"><span>حالة الحساب</span><b>' + (unlocked ? 'مفتوح بكود' : 'مقفول') + '</b></div>' +
         '<a class="btn btn-primary" href="#/unlock" style="margin-top:14px">' + (unlocked ? 'إدخال كود تاني' : 'عندي كود تفعيل') + '</a>' +
@@ -397,8 +411,8 @@
     setTab('');
     view(
       '<p><a href="#/home" class="small">← رجوع</a></p>' +
-      '<form class="card" id="unlockForm"><h2>كود التفعيل (تجريبي)</h2>' +
-        '<p class="muted">في النسخة التجريبية الكود بيتحقق منه على الجهاز بس، مش من سيرفر. الكود الحقيقي هيجيلك بعد الشراء من المتجر.</p>' +
+      '<form class="card" id="unlockForm"><h2>كود التفعيل</h2>' +
+        '<p class="muted">الكود بيجيلك بعد الشراء من المتجر.</p>' +
         '<label for="code">الكود</label><input id="code" type="text" placeholder="ZM-XXXX" autocapitalize="characters">' +
         '<div class="err" id="codeErr"></div>' +
         '<button class="btn btn-primary" type="submit" style="margin-top:8px">افتح</button></form>'
@@ -426,9 +440,9 @@
         '<div class="row"><span>الصف</span><b>' + esc(g ? g.name : student.grade) + '</b></div>' +
         '<div class="row"><span>التقدم</span><b>محفوظ على الجهاز</b></div>' +
       '</section>' +
-      '<div class="card" style="background:rgba(255,228,94,.10);border-color:rgba(255,228,94,.45)">' +
-        '<b style="color:#fff6cf">اللي في النسخة دي تجريبي</b>' +
-        '<p class="small" style="margin:6px 0 0;color:#fff6cf">مفيش حساب على سيرفر، ومفيش دفع، والمساعد الذكي لسه مش شغال. اسمك (لو كتبته) وتقدمك محفوظين على الجهاز بس، ولو غيّرت الموبايل أو مسحت بيانات المتصفح هيضيعوا.</p>' +
+      '<div class="card" style="background:#e8faf5;border-color:rgba(15,191,159,.40)">' +
+        '<b style="color:#0a6b60">اللي في النسخة دي تجريبي</b>' +
+        '<p class="small" style="margin:6px 0 0;color:#0a6b60">مفيش حساب على سيرفر، ومفيش دفع، والمساعد الذكي لسه مش شغال. اسمك (لو كتبته) وتقدمك محفوظين على الجهاز بس، ولو غيّرت الموبايل أو مسحت بيانات المتصفح هيضيعوا.</p>' +
       '</div>' +
       '<a class="btn btn-primary" href="#/start">تعديل الصف أو الاسم</a>' +
       '<button class="btn btn-out" id="logoutBtn" style="margin-top:10px;border-color:rgba(255,92,122,.6);color:#ff9db0">مسح بياناتي من الجهاز</button>' +
